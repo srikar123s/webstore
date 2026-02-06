@@ -1,0 +1,41 @@
+.order-confirmation-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 70vh;
+    padding: 2rem;
+  }
+  
+  .confirmation-box {
+    text-align: center;
+    padding: 3rem;
+    background-color: #f9f9f9;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  }
+  
+  .confirmation-box h2 {
+    color: #28a745;
+    margin-bottom: 1rem;
+  }
+  
+  .confirmation-box p {
+    margin-bottom: 0.5rem;
+    color: #555;
+  }
+  
+  .continue-shopping-btn {
+    display: inline-block;
+    margin-top: 2rem;
+    padding: 0.8rem 1.5rem;
+    background-color: #007bff;
+    color: white;
+    text-decoration: none;
+    border-radius: 4px;
+    transition: background-color 0.3s;
+  }
+  
+  .continue-shopping-btn:hover {
+    background-color: #0056b3;
+  }
+  

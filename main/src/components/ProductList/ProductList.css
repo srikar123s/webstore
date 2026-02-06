@@ -1,0 +1,15 @@
+
+@media only screen and (max-width: 768px) {
+  .list-view {
+    padding-top: 5rem;
+  }
+}
+.list-view {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 3rem;
+  padding: 1rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  background-color: var(--background-color);
+}

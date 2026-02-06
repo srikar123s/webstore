@@ -1,0 +1,55 @@
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 2rem;
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+  }
+  
+  .header-left {
+    display: flex;
+    align-items: center;
+  }
+
+  .header-left .logo {
+    font-size: 1.5rem;
+    font-weight: bold;
+    text-decoration: none;
+    color: #343a40;
+  }
+  
+  .header-right {
+    display: flex;
+    align-items: center;
+  }
+  
+  .user-email {
+    margin-right: 1rem;
+    font-weight: bold;
+  }
+  
+  .auth-link {
+    margin-left: 1rem;
+    text-decoration: none;
+    color: #007bff;
+    cursor: pointer;
+  }
+  
+  .auth-link:hover {
+    text-decoration: underline;
+  }
+
+  .cart-link {
+    background-color: transparent;
+    color: #007bff;
+    padding: 0;
+    border-radius: 0;
+    text-decoration: none;
+  }
+
+  .cart-link:hover {
+    background-color: transparent;
+    text-decoration: underline;
+  }
+  
