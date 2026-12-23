@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      name="description"
+      content="AR Web Store — inspect photorealistic 3D furniture and decor in interactive WebGL and place single or multiple products in your space with Augmented Reality."
+    />
+    <meta property="og:title" content="AR Web Store — Interactive 3D & AR Furniture" />
+    <meta
+      property="og:description"
+      content="Preview furniture in 3D and place items in your room using WebXR, Android Scene Viewer, or iOS Quick Look."
+    />
+    <meta property="og:image" content="/images/sheenchair.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="AR Web Store — Interactive 3D & AR Furniture" />
+    <meta name="twitter:description" content="Preview furniture in interactive 3D and place items in your space with WebXR AR." />
+    <meta name="twitter:image" content="/images/sheenchair.png" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/logo192.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <title>AR Web Store — 3D & Augmented Reality Showcase</title>
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('ar-webstore-theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (stored === 'dark' || (!stored && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased">
+    <noscript>You need to enable JavaScript to run AR Web Store.</noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

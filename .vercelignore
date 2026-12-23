@@ -1,0 +1,9 @@
+tests/
+data/
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+.git/
+README.md
