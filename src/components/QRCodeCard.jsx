@@ -15,7 +15,7 @@ export default function QRCodeCard({ url, title = 'View in AR on Mobile', subtit
       margin: 2,
       errorCorrectionLevel: 'M',
       color: {
-        dark: '#0f172a',
+        dark: '#2c3e50',
         light: '#ffffff',
       },
     })

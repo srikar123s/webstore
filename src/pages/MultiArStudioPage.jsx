@@ -146,13 +146,13 @@ export default function MultiArStudioPage() {
         wrapper.add(model);
 
         // Bounding box helper for real-world scale overlay
-        const boundsHelper = new THREE.BoxHelper(model, 0x2563eb);
+        const boundsHelper = new THREE.BoxHelper(model, 0x3498db);
         boundsHelper.visible = showBounds;
         wrapper.add(boundsHelper);
 
         const ring = new THREE.Mesh(
           new THREE.RingGeometry(0.45, 0.5, 48).rotateX(-Math.PI / 2),
-          new THREE.MeshBasicMaterial({ color: 0x2563eb, side: THREE.DoubleSide })
+          new THREE.MeshBasicMaterial({ color: 0x3498db, side: THREE.DoubleSide })
         );
         ring.position.y = 0.005;
         ring.visible = false;
@@ -228,7 +228,7 @@ export default function MultiArStudioPage() {
     const height = container.clientHeight || 520;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xf1f5f9);
+    scene.background = new THREE.Color(0xe3e8ed);
     sceneRef.current = scene;
 
     const camera = new THREE.PerspectiveCamera(50, width / height, 0.05, 40);
@@ -276,7 +276,7 @@ export default function MultiArStudioPage() {
 
     const reticle = new THREE.Mesh(
       new THREE.RingGeometry(0.14, 0.19, 32).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ color: 0x2563eb })
+      new THREE.MeshBasicMaterial({ color: 0x3498db })
     );
     reticle.matrixAutoUpdate = false;
     reticle.visible = false;
@@ -322,7 +322,7 @@ export default function MultiArStudioPage() {
     };
     const onSessionEnd = () => {
       grid.visible = true;
-      scene.background = new THREE.Color(0xf1f5f9);
+      scene.background = new THREE.Color(0xe3e8ed);
       hitTestSourceRequested = false;
       hitTestSource = null;
       reticle.visible = false;
