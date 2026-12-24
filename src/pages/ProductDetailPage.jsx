@@ -9,6 +9,10 @@ import {
   Palette,
   Layers,
   Box,
+  Share2,
+  Copy,
+  Check,
+  Smartphone,
 } from 'lucide-react';
 import { productItems, getProductById } from '../../shared/products';
 import { fetchProductById } from '../services/api';
@@ -16,6 +20,7 @@ import { formatPrice, buildArDeepLink } from '../utils/format';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useToast } from '../context/ToastContext';
+import useIsMobile from '../hooks/useIsMobile';
 import ModelViewerCard from '../components/ModelViewerCard';
 import QRCodeCard from '../components/QRCodeCard';
 import ProductCard from '../components/ProductCard';
@@ -29,6 +34,8 @@ export default function ProductDetailPage() {
   const { showToast } = useToast();
 
   const [product, setProduct] = useState(() => getProductById(id));
+  const [copiedLink, setCopiedLink] = useState(false);
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -118,6 +125,29 @@ export default function ProductDetailPage() {
     );
   };
 
+  const handleShareArLink = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `${product.name} — AR Preview`,
+          text: `View ${product.name} in 3D and AR`,
+          url: arUrl,
+        });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(arUrl);
+      setCopiedLink(true);
+      showToast('AR link copied to clipboard', 'info');
+      setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      showToast('Could not copy link automatically', 'error');
+    }
+  };
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <button
@@ -134,10 +164,12 @@ export default function ProductDetailPage() {
         <div className="lg:col-span-7">
           <ModelViewerCard
             item={product}
-            className="h-[420px] sm:h-[540px]"
+            className="h-[360px] sm:h-[540px]"
           />
           <p className="mt-2.5 text-xs text-slate-500 dark:text-slate-400">
-            Drag to orbit, scroll to zoom, or tap the <strong className="text-slate-700 dark:text-slate-200">i</strong> icon to inspect product hotspots.
+            {isMobile
+              ? 'Drag to orbit, pinch to zoom, or tap View in your space to place in your room.'
+              : <>Drag to orbit, scroll to zoom, or tap the <strong className="text-slate-700 dark:text-slate-200">i</strong> icon to inspect product hotspots.</>}
           </p>
         </div>
 
@@ -236,12 +268,42 @@ export default function ProductDetailPage() {
             </dl>
           </div>
 
-          {/* Dynamic QR Code */}
-          <QRCodeCard
-            url={arUrl}
-            title={`Scan to view ${product.name} in AR`}
-            subtitle="Open this link on your mobile camera to place this item in your room."
-          />
+          {/* Desktop: QR code to hand off to phone. Mobile: direct AR hint + native share */}
+          {isMobile ? (
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/70">
+              <div className="flex items-start gap-2.5 min-w-0">
+                <Smartphone className="mt-0.5 h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-slate-900 dark:text-white">
+                    Ready for direct AR
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                    Tap <strong className="text-slate-700 dark:text-slate-200">View in your space</strong> in the 3D viewer above.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleShareArLink}
+                className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 transition-colors"
+              >
+                {copiedLink ? (
+                  <Check className="h-3.5 w-3.5 text-emerald-600" />
+                ) : typeof navigator !== 'undefined' && navigator.share ? (
+                  <Share2 className="h-3.5 w-3.5" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
+                {copiedLink ? 'Copied' : 'Share'}
+              </button>
+            </div>
+          ) : (
+            <QRCodeCard
+              url={arUrl}
+              title={`Scan to view ${product.name} in AR`}
+              subtitle="Open this link on your mobile camera to place this item in your room."
+            />
+          )}
         </div>
       </div>
 
