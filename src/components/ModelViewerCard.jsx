@@ -86,6 +86,7 @@ export default function ModelViewerCard({
   const [selectedTint, setSelectedTint] = useState('original');
   const [collisionDetected, setCollisionDetected] = useState(false);
   const [capturing, setCapturing] = useState(false);
+  const [arError, setArError] = useState('');
 
   const lightingPreset =
     LIGHTING_PRESETS.find((p) => p.id === selectedLighting) || LIGHTING_PRESETS[0];
@@ -123,13 +124,9 @@ export default function ModelViewerCard({
         // Safe fallback if model API is unavailable
       }
 
-      if (autoActivateAr && viewer.canActivateAR) {
-        try {
-          viewer.activateAR();
-        } catch {
-          // Browsers may block programmatic AR launch without user gesture
-        }
-      }
+      // Do NOT call viewer.activateAR() automatically inside load:
+      // Mobile browsers & Google Lens Custom Tabs crash or block AR without a direct user tap.
+      setArError('');
     };
 
     const parsePosition = (el) => {
@@ -161,9 +158,15 @@ export default function ModelViewerCard({
     };
 
     const handleArStatus = (event) => {
-      if (event.detail?.status === 'session-started') {
+      const status = event.detail?.status;
+      if (status === 'session-started') {
+        setArError('');
         viewer.addEventListener('ar-tracking', handleTracking);
-      } else if (event.detail?.status === 'not-presenting') {
+      } else if (status === 'failed') {
+        setArError(
+          'AR session could not start. Try opening this page in Chrome or updating Google Play Services for AR.'
+        );
+      } else if (status === 'not-presenting') {
         viewer.removeEventListener('ar-tracking', handleTracking);
       }
     };
@@ -312,7 +315,7 @@ export default function ModelViewerCard({
         <button
           slot="ar-button"
           type="button"
-          className="absolute bottom-4 left-1/2 -translate-x-1/2 inline-flex items-center gap-2 rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-lg hover:bg-blue-700 transition-colors cursor-pointer"
+          className="absolute bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg hover:bg-blue-700 active:scale-95 transition-all cursor-pointer"
         >
           <Box className="h-4 w-4" />
           View in your space
@@ -515,9 +518,9 @@ export default function ModelViewerCard({
         </div>
       )}
 
-      {/* Embedded glTF Variant Selector */}
+      {/* Embedded glTF Variant Selector (placed below badges to never overlap AR button) */}
       {!compact && variants.length > 0 && (
-        <div className="absolute bottom-3 left-3 z-20">
+        <div className="absolute left-3 top-11 z-20">
           <label className="sr-only" htmlFor={`variant-${item.id}`}>
             Material variant
           </label>
@@ -537,15 +540,18 @@ export default function ModelViewerCard({
         </div>
       )}
 
-      {arSupported && (
-        <button
-          type="button"
-          onClick={handleLaunchAr}
-          className="absolute bottom-3 right-3 z-20 inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow-md hover:bg-blue-700 transition-colors"
-        >
-          <Box className="h-3.5 w-3.5" />
-          Launch AR
-        </button>
+      {arError && (
+        <div className="absolute bottom-16 left-3 right-3 z-30 rounded-xl border border-red-200 bg-red-50/95 px-3 py-2 text-center text-xs font-medium text-red-800 shadow-lg backdrop-blur dark:border-red-900 dark:bg-red-950/95 dark:text-red-200">
+          {arError}
+        </div>
+      )}
+
+      {!arSupported && !compact && (
+        <div className="pointer-events-none absolute bottom-3 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full border border-slate-200/90 bg-white/95 px-3 py-1 text-[11px] font-medium text-slate-600 shadow-sm backdrop-blur dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-300">
+          {typeof window !== 'undefined' && window.location.protocol !== 'https:'
+            ? 'AR requires HTTPS (deploy on Vercel to launch on mobile)'
+            : 'Open on an AR-capable iOS or Android device to place in room'}
+        </div>
       )}
 
       {collisionDetected && (

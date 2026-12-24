@@ -81,6 +81,9 @@ export default function CatalogPage() {
             Exit AR View
           </button>
         </div>
+        <p className="mb-3 text-xs text-slate-600 dark:text-slate-400">
+          Tap <strong className="text-slate-900 dark:text-white">View in your space</strong> below to launch AR with your camera.
+        </p>
         <Suspense
           fallback={
             <div className="flex h-[68vh] min-h-[420px] items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-slate-100 text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900">
@@ -91,7 +94,6 @@ export default function CatalogPage() {
         >
           <ModelViewerCard
             item={arProduct}
-            autoActivateAr
             className="h-[68vh] min-h-[420px]"
           />
         </Suspense>

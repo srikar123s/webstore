@@ -44,6 +44,7 @@ export default function MultiArStudioPage() {
   const floorPlaneRef = useRef(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0));
   const loaderRef = useRef(null);
   const initializedSceneRef = useRef(false);
+  const showBoundsRef = useRef(false);
 
   const [xrSupported, setXrSupported] = useState(false);
   const [loadingModelId, setLoadingModelId] = useState(null);
@@ -148,7 +149,7 @@ export default function MultiArStudioPage() {
 
         // Bounding box helper for real-world scale overlay
         const boundsHelper = new THREE.BoxHelper(model, 0x3498db);
-        boundsHelper.visible = showBounds;
+        boundsHelper.visible = showBoundsRef.current;
         wrapper.add(boundsHelper);
 
         const ring = new THREE.Mesh(
@@ -208,11 +209,12 @@ export default function MultiArStudioPage() {
         setLoadingModelId(null);
       }
     },
-    [selectObject, showBounds, showToast, syncSummary]
+    [selectObject, showToast, syncSummary]
   );
 
   // Sync bounding box helper visibility across all placed models
   useEffect(() => {
+    showBoundsRef.current = showBounds;
     placedRef.current.forEach((obj) => {
       if (obj.userData.boundsHelper) {
         obj.userData.boundsHelper.visible = showBounds;
