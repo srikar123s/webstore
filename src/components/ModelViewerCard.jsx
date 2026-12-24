@@ -87,6 +87,17 @@ export default function ModelViewerCard({
   const [collisionDetected, setCollisionDetected] = useState(false);
   const [capturing, setCapturing] = useState(false);
   const [arError, setArError] = useState('');
+  const lastArTapRef = useRef(0);
+
+  // Ensure Scene Viewer / Quick Look always receive a full absolute URL
+  const absoluteModelUrl =
+    typeof window !== 'undefined' && item.modelSrc?.startsWith('/')
+      ? `${window.location.origin}${item.modelSrc}`
+      : item.modelSrc;
+  const absoluteIosUrl =
+    typeof window !== 'undefined' && item.iOSSrc?.startsWith('/')
+      ? `${window.location.origin}${item.iOSSrc}`
+      : item.iOSSrc;
 
   const lightingPreset =
     LIGHTING_PRESETS.find((p) => p.id === selectedLighting) || LIGHTING_PRESETS[0];
@@ -186,6 +197,23 @@ export default function ModelViewerCard({
     const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
     document.addEventListener('fullscreenchange', onFsChange);
     return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
+
+  // Detect when external Google Scene Viewer opens and immediately bounces back (<4s)
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible' && lastArTapRef.current > 0) {
+        const elapsed = Date.now() - lastArTapRef.current;
+        lastArTapRef.current = 0;
+        if (elapsed > 250 && elapsed < 4000) {
+          setArError(
+            'Google Scene Viewer closed immediately. Update "Google" and "Google Play Services for AR" on the Play Store, or test on your production Vercel URL (make sure Deployment Protection is off on preview links).'
+          );
+        }
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
   }, []);
 
   const handleVariantChange = (e) => {
@@ -298,12 +326,14 @@ export default function ModelViewerCard({
       <model-viewer
         key={item.id}
         ref={viewerRef}
-        src={item.modelSrc}
-        {...(item.iOSSrc ? { 'ios-src': item.iOSSrc } : {})}
+        src={absoluteModelUrl}
+        {...(absoluteIosUrl ? { 'ios-src': absoluteIosUrl } : {})}
         poster={item.imageSrc}
         alt={`Interactive 3D model of ${item.name}`}
         ar
         ar-modes="webxr scene-viewer quick-look"
+        ar-placement="floor"
+        ar-scale="auto"
         camera-controls
         shadow-intensity={lightingPreset.shadowIntensity}
         shadow-softness={lightingPreset.shadowSoftness}
@@ -315,6 +345,10 @@ export default function ModelViewerCard({
         <button
           slot="ar-button"
           type="button"
+          onClick={() => {
+            setArError('');
+            lastArTapRef.current = Date.now();
+          }}
           className="absolute bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg hover:bg-blue-700 active:scale-95 transition-all cursor-pointer"
         >
           <Box className="h-4 w-4" />
