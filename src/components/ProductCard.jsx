@@ -58,11 +58,13 @@ export default function ProductCard({ item }) {
         )}
 
         {/* Top badges */}
-        <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-1.5">
-          <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-medium text-slate-700 shadow-sm backdrop-blur dark:bg-slate-900/90 dark:text-slate-200">
-            {item.category}
-          </span>
-        </div>
+        {!show3D && (
+          <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-1.5">
+            <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-medium text-slate-700 shadow-sm backdrop-blur dark:bg-slate-900/90 dark:text-slate-200">
+              {item.category}
+            </span>
+          </div>
+        )}
 
         {/* Wishlist toggle */}
         <button

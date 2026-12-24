@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
-import { Copy, Check, Smartphone } from 'lucide-react';
+import { Copy, Check, Smartphone, AlertTriangle } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
 
 export default function QRCodeCard({ url, title = 'View in AR on Mobile', subtitle, size = 148 }) {
@@ -41,6 +41,19 @@ export default function QRCodeCard({ url, title = 'View in AR on Mobile', subtit
     }
   };
 
+  const isLocalOrHttp = (() => {
+    try {
+      const parsed = new URL(url);
+      const isLocal =
+        parsed.hostname === 'localhost' ||
+        parsed.hostname === '127.0.0.1' ||
+        parsed.hostname.endsWith('.local');
+      return isLocal || parsed.protocol !== 'https:';
+    } catch {
+      return false;
+    }
+  })();
+
   return (
     <div className="flex flex-col items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center dark:border-slate-800 dark:bg-slate-900/70">
       <div className="rounded-xl bg-white p-2 shadow-sm border border-slate-200">
@@ -71,6 +84,16 @@ export default function QRCodeCard({ url, title = 'View in AR on Mobile', subtit
           <p className="max-w-[240px] text-xs text-slate-500 dark:text-slate-400">{subtitle}</p>
         )}
       </div>
+
+      {isLocalOrHttp && (
+        <div className="flex items-start gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-left text-[11px] leading-snug text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/50 dark:text-amber-200">
+          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+          <span>
+            This link uses local HTTP (<code className="font-mono">localhost</code>). Mobile AR and
+            camera access require a live <strong>HTTPS</strong> URL (such as your Vercel deployment).
+          </span>
+        </div>
+      )}
 
       <button
         type="button"

@@ -121,7 +121,7 @@ export default function Header() {
 
       {/* Mobile Menu */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950 px-4 py-3 space-y-1">
+        <div className="md:hidden border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950 px-4 py-3 flex flex-col space-y-1">
           <NavLink to="/" end className={navLinkClass} onClick={closeMobile}>
             Catalog
           </NavLink>

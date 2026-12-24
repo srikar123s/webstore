@@ -114,11 +114,12 @@ export default function MultiArStudioPage() {
 
   const placeModelOnScene = useCallback(
     async (item, options = {}) => {
-      const { position = null, scaleMultiplier = 1, rotDeg = 0, silent = false } = options;
+      const { position = null, scaleMultiplier = 1, rotDeg = 0, silent = false, isCancelled = null } = options;
       const scene = sceneRef.current;
       if (!scene) return;
 
       const instantiate = (gltfScene) => {
+        if (isCancelled?.() || sceneRef.current !== scene) return;
         const wrapper = new THREE.Group();
         const model = gltfScene.clone(true);
 
@@ -459,6 +460,8 @@ export default function MultiArStudioPage() {
       renderer.render(scene, camera);
     });
 
+    let disposed = false;
+
     // Hydrate from shared ?scene=... URL, saved localStorage layout, or first item
     if (!initializedSceneRef.current) {
       initializedSceneRef.current = true;
@@ -480,15 +483,21 @@ export default function MultiArStudioPage() {
               scaleMultiplier: entry.scale,
               rotDeg: entry.rotDeg,
               silent: true,
+              isCancelled: () => disposed,
             });
           }
         });
       } else if (activeCatalog.length > 0) {
-        placeModelOnScene(activeCatalog[0], { position: new THREE.Vector3(0, 0, 0), silent: true });
+        placeModelOnScene(activeCatalog[0], {
+          position: new THREE.Vector3(0, 0, 0),
+          silent: true,
+          isCancelled: () => disposed,
+        });
       }
     }
 
     return () => {
+      disposed = true;
       renderer.setAnimationLoop(null);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('pointermove', onPointerMove);
