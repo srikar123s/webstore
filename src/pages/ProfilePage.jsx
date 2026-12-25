@@ -6,7 +6,7 @@ import { fetchOrderHistory } from '../services/api';
 import { formatPrice } from '../utils/format';
 
 export default function ProfilePage() {
-  const { user, logout } = useAuth();
+  const { user, isAdmin, logout } = useAuth();
   const navigate = useNavigate();
 
   const [orders, setOrders] = useState([]);
@@ -66,13 +66,15 @@ export default function ProfilePage() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Link
-            to="/admin"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-          >
-            <ShieldCheck className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-            Catalog Admin
-          </Link>
+          {isAdmin && (
+            <Link
+              to="/admin"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              <ShieldCheck className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+              Catalog Admin
+            </Link>
+          )}
           <button
             type="button"
             onClick={handleLogout}

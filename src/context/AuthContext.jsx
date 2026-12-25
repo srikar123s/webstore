@@ -10,7 +10,12 @@ function restoreUserFromStorage() {
     if (!token) return null;
     const decoded = jwtDecode(token);
     if (decoded?.exp && decoded.exp * 1000 > Date.now()) {
-      return { id: decoded.id, email: decoded.email, name: decoded.name };
+      return {
+        id: decoded.id,
+        email: decoded.email,
+        name: decoded.name,
+        isAdmin: Boolean(decoded.isAdmin),
+      };
     }
     localStorage.removeItem('token');
   } catch {
@@ -41,7 +46,12 @@ export function AuthProvider({ children }) {
     const data = await loginUser({ email, password });
     localStorage.setItem('token', data.token);
     const decoded = jwtDecode(data.token);
-    const nextUser = data.user || { id: decoded.id, email: decoded.email, name: decoded.name };
+    const nextUser = data.user || {
+      id: decoded.id,
+      email: decoded.email,
+      name: decoded.name,
+      isAdmin: Boolean(decoded.isAdmin),
+    };
     setUser(nextUser);
     return nextUser;
   }, []);
@@ -60,6 +70,7 @@ export function AuthProvider({ children }) {
       value={{
         user,
         isAuthenticated: Boolean(user),
+        isAdmin: Boolean(user?.isAdmin),
         backendStatus,
         login,
         signup,

@@ -3,10 +3,12 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, Save, Loader2, ShieldCheck, CheckCircle2 } from 'lucide-react';
 import { productItems as fallbackCatalog } from '../../shared/products';
 import { fetchProducts, updateProduct } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import BackendNotice from '../components/BackendNotice';
 
 export default function AdminPage() {
+  const { isAdmin } = useAuth();
   const { showToast } = useToast();
   const [items, setItems] = useState(fallbackCatalog);
   const [drafts, setDrafts] = useState({});
@@ -77,6 +79,36 @@ export default function AdminPage() {
       setSavingId(null);
     }
   };
+
+  if (!isAdmin) {
+    return (
+      <div className="mx-auto max-w-xl px-4 py-20 text-center">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-400">
+          <ShieldCheck className="h-7 w-7" />
+        </div>
+        <h1 className="mt-4 font-display text-2xl font-bold text-slate-900 dark:text-white">
+          Admin access required
+        </h1>
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+          Only authorized store administrators can edit catalog products and prices.
+        </p>
+        <div className="mt-6 flex justify-center gap-2.5">
+          <Link
+            to="/profile"
+            className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            Back to Profile
+          </Link>
+          <Link
+            to="/"
+            className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+          >
+            Browse Catalog
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">

@@ -1,6 +1,6 @@
 import { applyCors } from './_lib/cors.js';
 import { getStorageMode } from './_lib/store.js';
-import { isAuthConfigured } from './_lib/auth.js';
+import { isAuthConfigured, isAdminConfigured } from './_lib/auth.js';
 import { getRateLimitMode } from './_lib/rateLimit.js';
 
 export default function handler(req, res) {
@@ -17,6 +17,7 @@ export default function handler(req, res) {
     service: 'ar-webstore-api',
     storage,
     authConfigured,
+    adminConfigured: isAdminConfigured(),
     rateLimitMode: getRateLimitMode(),
     persistentReady: storage === 'postgres' && authConfigured,
     timestamp: new Date().toISOString(),

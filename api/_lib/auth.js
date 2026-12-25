@@ -39,10 +39,33 @@ export function getJwtSecret() {
   return DEV_EPHEMERAL_SECRET;
 }
 
+export function getAdminEmails() {
+  return (process.env.ADMIN_EMAILS || '')
+    .split(',')
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+export function isAdminConfigured() {
+  return getAdminEmails().length > 0;
+}
+
+export function isAdminEmail(email) {
+  if (!email || typeof email !== 'string') return false;
+  const admins = getAdminEmails();
+  if (admins.length === 0) return false;
+  return admins.includes(email.trim().toLowerCase());
+}
+
 export function signToken(user) {
   const secret = getJwtSecret();
   return jwt.sign(
-    { id: user.id, email: user.email, name: user.name },
+    {
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      isAdmin: isAdminEmail(user.email),
+    },
     secret,
     { expiresIn: '2h' }
   );
@@ -72,4 +95,27 @@ export function verifyAuth(req, res) {
     res.status(401).json({ message: 'Invalid or expired session. Please sign in again.' });
     return null;
   }
+}
+
+export function verifyAdmin(req, res) {
+  const decoded = verifyAuth(req, res);
+  if (!decoded) return null;
+
+  if (!isAdminConfigured()) {
+    res.status(403).json({
+      message: 'Admin access is not configured. Set ADMIN_EMAILS in your environment variables.',
+      code: 'ADMIN_NOT_CONFIGURED',
+    });
+    return null;
+  }
+
+  if (!isAdminEmail(decoded.email)) {
+    res.status(403).json({
+      message: 'Admin access required to modify products.',
+      code: 'FORBIDDEN',
+    });
+    return null;
+  }
+
+  return decoded;
 }

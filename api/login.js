@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { applyCors } from './_lib/cors.js';
 import { checkRateLimit } from './_lib/rateLimit.js';
-import { signToken, AuthConfigError } from './_lib/auth.js';
+import { signToken, isAdminEmail, AuthConfigError } from './_lib/auth.js';
 import { findUserByEmail, StorageConfigError } from './_lib/store.js';
 
 export default async function handler(req, res) {
@@ -36,7 +36,12 @@ export default async function handler(req, res) {
 
     return res.status(200).json({
       token,
-      user: { id: user.id, name: user.name, email: user.email },
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        isAdmin: isAdminEmail(user.email),
+      },
     });
   } catch (err) {
     if (err instanceof StorageConfigError || err instanceof AuthConfigError) {

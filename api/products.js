@@ -1,6 +1,6 @@
 import { productItems, getProductById } from '../shared/products.js';
 import { applyCors } from './_lib/cors.js';
-import { verifyAuth } from './_lib/auth.js';
+import { verifyAdmin } from './_lib/auth.js';
 import {
   getProductOverrides,
   upsertProductOverride,
@@ -24,7 +24,7 @@ export default async function handler(req, res) {
   if (applyCors(req, res)) return;
 
   if (req.method === 'PATCH') {
-    const decoded = verifyAuth(req, res);
+    const decoded = verifyAdmin(req, res);
     if (!decoded) return;
 
     const id = Number.parseInt(req.query?.id ?? req.body?.id, 10);

@@ -253,12 +253,53 @@ test('full auth + order creation + server-side price integrity + history flow', 
   );
   assert.equal(patchUnauth.statusCode, 401);
 
-  // Admin PATCH /api/products updates price persistently and GET reflects it
-  const patchRes = createMockRes();
+  // Admin PATCH /api/products fails closed (403) when ADMIN_EMAILS is unset
+  delete process.env.ADMIN_EMAILS;
+  const patchNoAdmins = createMockRes();
   await productsHandler(
     createMockReq({
       method: 'PATCH',
       headers: authHeader,
+      query: { id: '1' },
+      body: { price: 1499 },
+    }),
+    patchNoAdmins
+  );
+  assert.equal(patchNoAdmins.statusCode, 403);
+  assert.equal(patchNoAdmins.body.code, 'ADMIN_NOT_CONFIGURED');
+
+  // Regular signed-in customer is rejected (403 FORBIDDEN)
+  process.env.ADMIN_EMAILS = 'admin@example.com';
+  assert.equal(loginRes.body.user.isAdmin, false);
+  const patchForbidden = createMockRes();
+  await productsHandler(
+    createMockReq({
+      method: 'PATCH',
+      headers: authHeader,
+      query: { id: '1' },
+      body: { price: 1 },
+    }),
+    patchForbidden
+  );
+  assert.equal(patchForbidden.statusCode, 403);
+  assert.equal(patchForbidden.body.code, 'FORBIDDEN');
+
+  // Authorized admin user can update price persistently and GET reflects it
+  process.env.ADMIN_EMAILS = 'ada@example.com';
+  const adminLogin = createMockRes();
+  await loginHandler(
+    createMockReq({
+      method: 'POST',
+      body: { email: 'ada@example.com', password: 'strongpassword123' },
+    }),
+    adminLogin
+  );
+  assert.equal(adminLogin.body.user.isAdmin, true);
+  const patchRes = createMockRes();
+  await productsHandler(
+    createMockReq({
+      method: 'PATCH',
+      headers: { authorization: `Bearer ${adminLogin.body.token}` },
       query: { id: '1' },
       body: { price: 1499, inStock: true },
     }),
@@ -271,6 +312,7 @@ test('full auth + order creation + server-side price integrity + history flow', 
   await productsHandler(createMockReq({ query: { id: '1' } }), afterGet);
   assert.equal(afterGet.statusCode, 200);
   assert.equal(afterGet.body.price, 1499);
+  delete process.env.ADMIN_EMAILS;
 });
 
 test('Vercel env without DATABASE_URL returns honest 503 instead of fake persistence', async () => {
